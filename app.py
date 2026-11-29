@@ -70,9 +70,16 @@ def init_db():
                 note_globale INTEGER,
                 participer_2027 TEXT,
                 apprecie TEXT,
-                changer_2027 TEXT
+                changer_2027 TEXT,
+                observation_generale TEXT,
+                nom_prenom TEXT
             )
         """)
+        # Migration : ajoute les colonnes si elles manquent (base existante)
+        for col, typ in [("observation_generale", "TEXT"), ("nom_prenom", "TEXT")]:
+            cols_existantes = [r[1] for r in c.execute("PRAGMA table_info(reponses)").fetchall()]
+            if col not in cols_existantes:
+                c.execute(f"ALTER TABLE reponses ADD COLUMN {col} {typ}")
 
 # ---------------------------------------------------------------- constantes
 CRITERES_REPAS = [
@@ -159,7 +166,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px;}
   <div class="sous">Questionnaire de satisfaction — Repas de fin d'année 2026</div>
 </header>
 <div class="wrap">
-  <div class="intro">ℹ️ Ce questionnaire est <b>anonyme</b> et <b>facultatif</b>. Il nous permettra de recueillir votre avis afin d'améliorer nos prochains événements. Merci pour votre participation !</div>
+  <div class="intro">ℹ️ Ce questionnaire est <b>facultatif</b>. Toutes les réponses restent <b>anonymes</b> — sauf si vous choisissez de laisser votre nom, ce qui est entièrement libre. Merci pour votre participation !</div>
 
 <form id="form">
   <section>
@@ -214,6 +221,14 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px;}
     <textarea name="apprecie" placeholder="Votre ressenti..."></textarea>
     <div class="qtxt"><b>Que souhaiteriez-vous voir changer ou ajouter l'année prochaine ?</b></div>
     <textarea name="changer_2027" placeholder="Vos suggestions..."></textarea>
+    <div class="qtxt"><b>Une remarque, une idée, un détail que nous n'aurions pas pensé à vous demander ? (facultatif)</b></div>
+    <textarea name="observation_generale" placeholder="Écrivez librement ici..."></textarea>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> Votre nom (facultatif)</h2>
+    <div class="qtxt">Si vous le souhaitez, indiquez votre nom et prénom — sinon, laissez vide pour rester anonyme.</div>
+    <input type="text" name="nom_prenom" id="nom_prenom" placeholder="Nom et prénom (facultatif)" style="width:100%;border:2px solid #e5e7eb;border-radius:10px;padding:12px;font-size:.95rem;font-family:inherit;">
   </section>
 
   <button type="submit" class="bouton">✅ Envoyer mon questionnaire</button>
@@ -293,7 +308,7 @@ def repondre():
         "qualite_lots","organisation_tirages","action_caritative","caritative_2027",
         "amelioration_tombola","accueil","qualite_service","attente_plats",
         "deroulement_journee","boissons","organisation_generale","note_globale",
-        "participer_2027","apprecie","changer_2027",
+        "participer_2027","apprecie","changer_2027","observation_generale","nom_prenom",
     ]
     def num(v):
         try:
@@ -367,7 +382,7 @@ th{background:#f1f4fa;color:var(--bleu);position:sticky;top:0;}
 <h2 style="margin-bottom:10px">📋 Détail des réponses</h2>
 <section style="overflow-x:auto">
 <table>
-<thead><tr><th>#</th><th>Date</th><th>Plat</th><th>Note</th><th>Caritatif 2027</th><th>Participer 2027</th><th>Apprécié</th><th>À changer</th></tr></thead>
+<thead><tr><th>#</th><th>Date</th><th>Nom</th><th>Plat</th><th>Note</th><th>Caritatif 2027</th><th>Participer 2027</th><th>Apprécié</th><th>À changer</th></tr></thead>
 <tbody>{{ table_rows }}</tbody>
 </table>
 </section>
@@ -456,10 +471,17 @@ def dashboard():
     sections += liste_texte("amelioration_tombola", "💡 Améliorer la tombola")
     sections += liste_texte("apprecie", "👍 Particulièrement apprécié")
     sections += liste_texte("changer_2027", "🔄 À changer / ajouter l'an prochain")
+    sections += liste_texte("observation_generale", "📝 Observations générales")
+
+    # participants ayant laissé leur nom
+    noms = [(r['nom_prenom'], r['note_globale']) for r in rows if r['nom_prenom'] and str(r['nom_prenom']).strip()]
+    if noms:
+        items = "".join(f'<div class="list-txt">👤 <b>{n}</b> — note {note or "—"}/10</div>' for n, note in noms)
+        sections += f"<section><h2>✨ Participants s'étant identifiés</h2>{items}</section>"
 
     table_rows = ""
     for i, r in enumerate(rows, 1):
-        table_rows += f"<tr><td>{i}</td><td>{r['horodatage']}</td><td>{r['plat'] or '—'}</td><td>{r['note_globale'] or '—'}</td><td>{r['caritative_2027'] or '—'}</td><td>{r['participer_2027'] or '—'}</td><td>{r['apprecie'] or '—'}</td><td>{r['changer_2027'] or '—'}</td></tr>"
+        table_rows += f"<tr><td>{i}</td><td>{r['horodatage']}</td><td>{r['nom_prenom'] or '—'}</td><td>{r['plat'] or '—'}</td><td>{r['note_globale'] or '—'}</td><td>{r['caritative_2027'] or '—'}</td><td>{r['participer_2027'] or '—'}</td><td>{r['apprecie'] or '—'}</td><td>{r['changer_2027'] or '—'}</td></tr>"
 
     return render_template_string(DASH_HTML, total=total, moy_note=moy_note,
         stats_extra=stats_extra, sections=sections, table_rows=table_rows)
