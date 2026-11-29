@@ -30,6 +30,9 @@ def close_db(e=None):
         db.close()
 
 def init_db():
+    d = os.path.dirname(DB_PATH)
+    if d:
+        os.makedirs(d, exist_ok=True)
     with sqlite3.connect(DB_PATH) as c:
         c.execute("""
             CREATE TABLE IF NOT EXISTS reponses (
