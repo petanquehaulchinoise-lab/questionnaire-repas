@@ -8,6 +8,7 @@ import secrets
 from datetime import datetime
 
 from flask import Flask, request, jsonify, g, render_template_string, redirect
+from markupsafe import Markup
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "reponses.db"))
@@ -277,9 +278,9 @@ def index():
         return "\n".join(html)
     return render_template_string(
         INDEX_HTML,
-        rows_repas=rows(CRITERES_REPAS),
-        rows_tombola=rows(CRITERES_TOMBOLA),
-        rows_orga=rows(CRITERES_ORGA),
+        rows_repas=Markup(rows(CRITERES_REPAS)),
+        rows_tombola=Markup(rows(CRITERES_TOMBOLA)),
+        rows_orga=Markup(rows(CRITERES_ORGA)),
     )
 
 @app.route("/api/repondre", methods=["POST"])
