@@ -484,7 +484,7 @@ def dashboard():
         table_rows += f"<tr><td>{i}</td><td>{r['horodatage']}</td><td>{r['nom_prenom'] or '—'}</td><td>{r['plat'] or '—'}</td><td>{r['note_globale'] or '—'}</td><td>{r['caritative_2027'] or '—'}</td><td>{r['participer_2027'] or '—'}</td><td>{r['apprecie'] or '—'}</td><td>{r['changer_2027'] or '—'}</td></tr>"
 
     return render_template_string(DASH_HTML, total=total, moy_note=moy_note,
-        stats_extra=stats_extra, sections=sections, table_rows=table_rows)
+        stats_extra=Markup(stats_extra), sections=Markup(sections), table_rows=Markup(table_rows))
 
 @app.route("/api/export")
 def export():
