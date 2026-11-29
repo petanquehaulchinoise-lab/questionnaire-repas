@@ -11,7 +11,7 @@ from flask import Flask, request, jsonify, g, render_template_string, redirect
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "reponses.db"))
-ADMIN_PASSWORD = "petanque2026"   # accès dashboard
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "petanque2026")   # accès dashboard
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
