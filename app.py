@@ -463,6 +463,15 @@ def dashboard():
     return render_template_string(DASH_HTML, total=total, moy_note=moy_note,
         stats_extra=stats_extra, sections=sections, table_rows=table_rows)
 
+@app.route("/api/export")
+def export():
+    pw = request.args.get("pw", "")
+    if pw != ADMIN_PASSWORD:
+        return jsonify({"error": "unauthorized"}), 401
+    db = get_db()
+    rows = db.execute("SELECT * FROM reponses ORDER BY id DESC").fetchall()
+    return jsonify([dict(r) for r in rows])
+
 # Initialisation de la base au démarrage (fonctionne aussi avec gunicorn)
 init_db()
 
